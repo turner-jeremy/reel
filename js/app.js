@@ -57,6 +57,9 @@ $('#reset-settings').addEventListener('click', () => {
 // ---------- Send-to setup ----------
 document.querySelectorAll('.recipient').forEach((el) => { el.textContent = CONFIG.recipientName; });
 if (CONFIG.uploadUrl) document.body.classList.add('can-send');
+// Without a send option, Download all is the main action in the bottom bar.
+else $('#zip-all').classList.replace('ghost', 'primary');
+$('#send-all').textContent = `Send all to ${CONFIG.recipientName}`;
 
 // ---------- Worker ----------
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
@@ -108,7 +111,8 @@ function addFiles(files) {
       id: nextId++,
       file,
       title: titleFromFilename(file.name),
-      group: '',
+      group: $('#group-all').value,
+      groupCustom: false,
       edit: null,
       auto: null,
       cache: null,
@@ -186,13 +190,20 @@ function buildCard(item) {
   $('.orig-name', el).title = item.file.name;
   $('.meta', el).textContent = fmtSize(item.file.size);
   $('.in-title', el).value = item.title;
+  $('.in-group', el).value = item.group;
   $('.send', el).textContent = `Send to ${CONFIG.recipientName}`;
   $('.send', el).hidden = !CONFIG.uploadUrl;
   // Without a send option, Download is the main action.
   if (!CONFIG.uploadUrl) $('.download', el).classList.add('primary');
   $('.download', el).textContent = 'Download song';
 
-  $('.in-group', el).addEventListener('input', (e) => { item.group = e.target.value; markMissing($('.in-group', el), false); updateOutputName(item); });
+  $('.in-group', el).addEventListener('input', (e) => {
+    item.group = e.target.value;
+    // Typing here overrides the "for all songs" name for this song only.
+    item.groupCustom = item.group !== '';
+    markMissing($('.in-group', el), false);
+    updateOutputName(item);
+  });
   $('.in-title', el).addEventListener('input', (e) => { item.title = e.target.value; markMissing($('.in-title', el), false); updateOutputName(item); });
   $('.adjust', el).addEventListener('click', () => showAdjust(item, $('.trim-advanced', el).hidden));
   $('.remove', el).addEventListener('click', () => removeItem(item));
@@ -278,6 +289,8 @@ function checkNames(list) {
   const empty = [];
   const ev = $('#event');
   if (!ev.value.trim()) { markMissing(ev, true); empty.push(ev); }
+  const all = $('#group-all');
+  if (items.length > 1 && !all.value.trim() && list.some((it) => !it.group.trim())) { markMissing(all, true); empty.push(all); }
   for (const item of list) {
     for (const sel of ['.in-group', '.in-title']) {
       const input = $(sel, item.el);
@@ -634,31 +647,78 @@ async function downloadItem(item) {
 
 async function sendItem(item) {
   if (!checkNames([item])) return;
+  await sendSongs([item], [outputName(item)]);
+}
+
+const pause = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** Opens the send dialog, saves each song to Downloads, and explains how to upload them. */
+async function sendSongs(list, names) {
   const dlg = $('#send-dialog');
-  const name = outputName(item);
   const step = $('.step-save', dlg);
-  $('#send-filename').textContent = name;
-  $('.finder-name', dlg).textContent = name;
-  $('#send-state').textContent = 'Saving your song to your Downloads folder…';
+  const many = list.length > 1;
+  dlg.classList.toggle('many', many);
+  const chip = (n) => Object.assign(document.createElement('span'), { className: 'file-chip', textContent: n });
+  $('#send-files').replaceChildren(...names.map(chip));
+  $('.finder-files', dlg).replaceChildren(...names.map((n) => Object.assign(document.createElement('span'), { className: 'finder-file', textContent: `♪ ${n}` })));
+  $('#send-pick').textContent = many
+    ? `Click “Select files” and choose all ${list.length} songs from Downloads.`
+    : 'Click “Select files” and choose your song from Downloads.';
   step.classList.remove('done', 'failed');
   $('#send-link').href = CONFIG.uploadUrl;
   dlg.showModal();
   dlg.scrollTop = 0;
-  try {
-    const out = await render(item);
-    saveBlob(out.blob, name);
-    $('#send-state').textContent = 'Your song is saved in your Downloads folder.';
+  let saved = 0;
+  const failed = [];
+  for (let i = 0; i < list.length; i++) {
+    $('#send-state').textContent = many
+      ? `Saving song ${i + 1} of ${list.length} to your Downloads folder…`
+      : 'Saving your song to your Downloads folder…';
+    try {
+      const out = await render(list[i]);
+      saveBlob(out.blob, names[i]);
+      saved++;
+      // Browsers can ignore downloads that start too close together.
+      if (many) await pause(600);
+    } catch {
+      failed.push(names[i]);
+    }
+  }
+  if (!failed.length) {
+    $('#send-state').textContent = many
+      ? `All ${saved} songs are saved in your Downloads folder.`
+      : 'Your song is saved in your Downloads folder.';
     step.classList.add('done');
-  } catch (err) {
-    $('#send-state').textContent = `Sorry, the song couldn't be saved: ${err.message}`;
+  } else {
+    $('#send-state').textContent = saved
+      ? `${saved} saved, but ${failed.length} couldn't be: ${failed.join(', ')}. See the note on ${failed.length > 1 ? 'those songs' : 'that song'}.`
+      : "Sorry, the song couldn't be saved. See the note on the song.";
     step.classList.add('failed');
   }
 }
 
 // ---------- Batch ----------
+let batchBusy = false;
 function updateBatchBar() {
   const bar = $('#batch-bar');
-  bar.hidden = items.length < 2;
+  const many = items.length > 1;
+  bar.hidden = !many;
+  // With several songs, download/send happen once, from the bar, not on every song.
+  if (many && !document.body.classList.contains('many')) {
+    // Going from one song to several: if the first song already has a group, use it for all.
+    const all = $('#group-all');
+    const first = items[0];
+    if (!all.value.trim() && first?.group.trim()) {
+      all.value = first.group;
+      first.groupCustom = false;
+      applyGroupToAll();
+    }
+  }
+  document.body.classList.toggle('many', many);
+  $('#all-group').hidden = !many;
+  const checking = items.some((i) => !i.analysis && !$('.error', i.el).textContent);
+  $('#zip-all').disabled = batchBusy || checking;
+  $('#send-all').disabled = batchBusy || checking;
   $('#batch-count').textContent = `${items.length} songs`;
   const ready = items.filter((i) => i.analysis);
   const flagged = ready.filter((i) => ['warn', 'bad'].includes(worstLevel(i.analysis.checks))).length;
@@ -669,11 +729,37 @@ function updateBatchBar() {
 
 const csvCell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
 
+function applyGroupToAll() {
+  const value = $('#group-all').value;
+  for (const item of items) {
+    if (item.groupCustom) continue;
+    item.group = value;
+    const input = $('.in-group', item.el);
+    input.value = value;
+    if (value.trim()) markMissing(input, false);
+    updateOutputName(item);
+  }
+}
+$('#group-all').addEventListener('input', () => { markMissing($('#group-all'), false); applyGroupToAll(); });
+
+$('#send-all').addEventListener('click', async () => {
+  const usable = items.filter((i) => i.analysis && !i.analysis.silent);
+  if (!usable.length || !checkNames(usable)) return;
+  batchBusy = true;
+  updateBatchBar();
+  try {
+    await sendSongs(usable, uniqueNames(usable.map(outputName)));
+  } finally {
+    batchBusy = false;
+    updateBatchBar();
+  }
+});
+
 $('#zip-all').addEventListener('click', async () => {
   const btn = $('#zip-all');
-  btn.disabled = true;
   const usable = items.filter((i) => i.analysis && !i.analysis.silent);
-  if (!checkNames(usable)) { btn.disabled = false; return; }
+  if (!checkNames(usable)) return;
+  btn.disabled = true;
   const names = uniqueNames(usable.map(outputName));
   const files = [];
   const rows = [['File', 'Group', 'Title', 'Original file', 'Length', 'Original LUFS', 'Output LUFS', 'True peak dBTP', 'Limiting dB', 'Notes']];

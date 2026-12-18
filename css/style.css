@@ -367,6 +367,21 @@ kbd {
 .finder-files { padding: 10px; }
 .finder-file { display: inline-block; padding: 3px 8px; border-radius: 5px; background: #dce8f6; word-break: break-all; }
 
+/* ---------- Several songs: one set of buttons, one group name ---------- */
+body.many .card-actions .btn { display: none; }
+body.many .card-actions { margin-top: 12px; }
+.all-group {
+  background: var(--panel); border-radius: var(--radius); box-shadow: var(--shadow);
+  border-left: 5px solid var(--green);
+  padding: 16px 24px 18px; margin-bottom: 18px;
+}
+.all-group .field { max-width: 460px; }
+.file-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.file-chips .file-chip { margin-top: 0; }
+.send-dialog .multi-tip { display: none; }
+.send-dialog.many .multi-tip { display: block; }
+.finder-files { display: grid; align-content: start; gap: 4px; }
+
 .site-footer { padding: 28px 0 44px; font-size: 0.78rem; text-align: center; color: var(--muted); font-weight: 400; }
 body:not(.can-send) .send-only { display: none; }
 body.can-send .download-only { display: none; }
