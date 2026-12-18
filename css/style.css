@@ -149,6 +149,16 @@ strong { font-weight: 700; }
   outline: none; border-color: var(--green); box-shadow: 0 0 0 3px rgba(47, 106, 60, 0.2);
 }
 .event-field { padding-top: 6px; }
+.upload-side { display: grid; gap: 16px; align-content: start; }
+.song-tips { font-size: 0.85rem; }
+.song-tips summary { cursor: pointer; font-weight: 600; color: var(--navy); width: fit-content; }
+.song-tips summary::marker { color: var(--green); }
+.song-tips summary:hover { color: var(--green); }
+.song-tips ul {
+  margin: 8px 0 0; padding: 12px 14px 12px 30px;
+  background: var(--beige); border-radius: 6px; line-height: 1.45;
+}
+.song-tips li + li { margin-top: 6px; }
 
 .drop {
   border: 2px dashed #9aa6b2;

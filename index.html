@@ -29,12 +29,24 @@
 
   <main class="wrap">
     <section class="upload">
+      <div class="upload-side">
       <label class="field event-field">
         <span>Event name</span>
         <input id="event" type="text" placeholder="e.g. Arts Day" autocomplete="off">
         <small class="hint">Goes at the start of every file name.</small>
         <small class="need" hidden>Type the name of the event first, e.g. Arts Day.</small>
       </label>
+
+      <details class="song-tips">
+        <summary>Where to get your song</summary>
+        <ul>
+          <li><b>Got it from YouTube?</b> Add it anyway. Reel checks it and tells you if the sound isn't good enough.</li>
+          <li><b>Best sound:</b> buy the song from the iTunes Store. Those files work in Reel.</li>
+          <li><b>Apple Music or Spotify</b> songs can't be saved as files, so they won't work.</li>
+          <li><b>Stuck?</b> <a id="ask-link" class="link">Ask <span class="recipient">Mr Turner</span></a>.</li>
+        </ul>
+      </details>
+      </div>
 
       <div id="drop" class="drop" tabindex="0" role="button" aria-label="Add audio files">
         <input id="file-input" type="file" multiple accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.aif,.aiff,.flac,.ogg,.opus,.mp4,.mov" hidden>

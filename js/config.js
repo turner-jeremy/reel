@@ -6,6 +6,8 @@ export const CONFIG = {
   uploadUrl: 'https://plcperth-my.sharepoint.com/:f:/g/personal/jeremy_turner_plc_wa_edu_au/IgCSxmqSrjEoSoDLD4bG3vBpAXA5lS2Mw6cF91FlnC4dAUk',
   // Name shown on the send button: "Send to Mr Turner".
   recipientName: 'Mr Turner',
+  // Email for the "Stuck? Ask Mr Turner" tip. Leave empty to show the tip without a link.
+  contactEmail: 'jeremy.turner@plc.wa.edu.au',
 
   // Defaults for the technician settings (users can change them; saved per browser).
   defaults: {
