@@ -46,6 +46,15 @@
       </div>
     </section>
 
+    <section id="all-group" class="all-group" hidden>
+      <label class="field">
+        <span>Group or performer for all songs</span>
+        <input id="group-all" type="text" placeholder="e.g. Year 9 Jazz" autocomplete="off">
+        <small class="hint">Fills in every song below. You can still change any one song on its own.</small>
+        <small class="need" hidden>Type who is performing, or fill in each song below.</small>
+      </label>
+    </section>
+
     <section id="list" class="list" aria-live="polite"></section>
 
     <section id="batch-bar" class="batch-bar" hidden>
@@ -55,7 +64,8 @@
       </div>
       <div class="actions">
         <button id="clear-all" class="btn ghost" type="button">Remove all</button>
-        <button id="zip-all" class="btn primary" type="button">Download all songs</button>
+        <button id="zip-all" class="btn ghost" type="button">Download all songs</button>
+        <button id="send-all" class="btn primary send-only" type="button">Send all</button>
       </div>
     </section>
 
@@ -98,7 +108,7 @@
           <span class="step-num">1</span>
           <div>
             <strong id="send-state">Saving your song…</strong>
-            <span class="file-chip" id="send-filename"></span>
+            <div id="send-files" class="file-chips"></div>
             <p class="safari-tip muted">If Safari asks “Do you want to allow downloads?”, click <b>Allow</b>.</p>
           </div>
         </li>
@@ -112,7 +122,7 @@
         <li>
           <span class="step-num">3</span>
           <div>
-            <strong>Click “Select files” and choose your song from Downloads.</strong>
+            <strong id="send-pick">Click “Select files” and choose your song from Downloads.</strong>
             <p class="muted">It's in the <b>Downloads</b> folder on the left of the window:</p>
             <div class="finder" aria-hidden="true">
               <div class="finder-bar"><i></i><i></i><i></i></div>
@@ -122,9 +132,10 @@
                   <span>Recents</span><span>Applications</span><span>Desktop</span><span>Documents</span>
                   <span class="on">⬇ Downloads</span>
                 </div>
-                <div class="finder-files"><span class="finder-file">♪ <span class="finder-name"></span></span></div>
+                <div class="finder-files"></div>
               </div>
             </div>
+            <p class="multi-tip muted">To choose several songs, hold <kbd>⌘</kbd> and click each one.</p>
             <p class="muted">Shortcut: press <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>L</kbd> to jump straight to Downloads.</p>
           </div>
         </li>
