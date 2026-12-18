@@ -1,0 +1,10 @@
+{
+  "name": "reel",
+  "private": true,
+  "type": "module",
+  "description": "Browser tool that checks, trims, loudness-normalises and renames show audio for QLab.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "start": "python3 -m http.server 8080"
+  }
+}

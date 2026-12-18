@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reel · PLC Perth</title>
+  <meta name="description" content="Check, trim and level show music so it's ready for QLab.">
+  <link rel="icon" href="img/reel-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <img class="plc-logo" src="img/plc-logo-reversed.png" alt="PLC Perth, Presbyterian Ladies' College" width="804" height="286">
+      <div class="app-title">
+        <img class="logo" src="img/reel-logo-reversed.svg" alt="Reel logo: two tape reels wrapped in a swirling ribbon" width="64" height="64">
+        <h1>Reel</h1>
+      </div>
+      <p class="subhead">Show-ready music, <span class="hl">without the fuss.</span></p>
+      <p class="tagline">For PLC performances: your music checked, trimmed, levelled and named<span class="send-only">, then sent to <span class="recipient"></span></span>. Your files never leave your device until you send them.</p>
+      <ol class="steps" aria-label="How it works">
+        <li><span class="num">1</span><span><strong>Add your music</strong>Any song file, or even a video</span></li>
+        <li><span class="num">2</span><span><strong>Name it</strong>Type who's performing and the song name</span></li>
+        <li><span class="num">3</span><span><strong><span class="send-only">Send it</span><span class="download-only">Download it</span></strong><span class="send-only">Straight to <span class="recipient"></span>, ready for the show</span><span class="download-only">Ready for the show</span></span></li>
+      </ol>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="upload">
+      <label class="field event-field">
+        <span>Event name</span>
+        <input id="event" type="text" placeholder="e.g. Arts Day" autocomplete="off">
+        <small class="hint">Goes at the start of every file name.</small>
+        <small class="need" hidden>Type the name of the event first, e.g. Arts Day.</small>
+      </label>
+
+      <div id="drop" class="drop" tabindex="0" role="button" aria-label="Add audio files">
+        <input id="file-input" type="file" multiple accept="audio/*,video/*,.mp3,.m4a,.aac,.wav,.aif,.aiff,.flac,.ogg,.opus,.mp4,.mov" hidden>
+        <div class="drop-inner">
+          <span class="drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V6l11-2v12M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm11-2a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <p class="drop-title">Drop your music here</p>
+          <p class="muted">or <span class="link">browse your files</span>. One song or a whole show's worth.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="list" class="list" aria-live="polite"></section>
+
+    <section id="batch-bar" class="batch-bar" hidden>
+      <div>
+        <strong id="batch-count"></strong>
+        <span id="batch-status" class="muted"></span>
+      </div>
+      <div class="actions">
+        <button id="clear-all" class="btn ghost" type="button">Remove all</button>
+        <button id="zip-all" class="btn primary" type="button">Download all songs</button>
+      </div>
+    </section>
+
+    <details class="panel settings" id="settings" hidden>
+      <summary>Technician settings</summary>
+      <p class="muted">These are already set up for the show. Only change them if you've been asked to.</p>
+      <div class="grid">
+        <label class="field"><span>Loudness target (LUFS)</span><input type="number" step="0.5" min="-36" max="-6" data-setting="targetLufs"></label>
+        <label class="field"><span>True-peak ceiling (dBTP)</span><input type="number" step="0.1" min="-6" max="0" data-setting="ceilingDbtp"></label>
+        <label class="field"><span>Format</span>
+          <select data-setting="format"><option value="wav">WAV</option><option value="aiff">AIFF</option></select></label>
+        <label class="field"><span>Bit depth</span>
+          <select data-setting="bitDepth"><option value="24">24-bit</option><option value="16">16-bit</option></select></label>
+        <label class="field"><span>Sample rate</span>
+          <select data-setting="sampleRate"><option value="48000">48 kHz</option><option value="44100">44.1 kHz</option></select></label>
+        <label class="field"><span>Silence threshold (dBFS)</span><input type="number" step="1" min="-80" max="-20" data-setting="silenceDb"></label>
+        <label class="field"><span>Fade-out when end is moved (s)</span><input type="number" step="0.5" min="0" max="20" data-setting="manualFadeOut"></label>
+        <label class="field"><span>Fade-in when start is moved (s)</span><input type="number" step="0.1" min="0" max="10" data-setting="manualFadeIn"></label>
+      </div>
+      <button id="reset-settings" class="btn ghost small" type="button">Restore defaults</button>
+    </details>
+
+    <details class="panel help">
+      <summary>What does Reel do to my file?</summary>
+      <ul>
+        <li><strong>Checks quality.</strong> Flags low-quality downloads, distortion, a silent side, out-of-phase stereo and muffled recordings.</li>
+        <li><strong>Trims silence</strong> from the start and end. Drag the handles on the waveform to start or end somewhere else; moving the end adds a fade-out.</li>
+        <li><strong>Evens out the volume</strong> so every song plays at the same level, without distorting.</li>
+        <li><strong>Saves a top-quality copy</strong> for the sound desk and <strong>names it</strong> Event-Group-Song.</li>
+      </ul>
+      <p class="muted">Everything happens on your own laptop: nothing is uploaded until you choose to send it. Works in Safari or Chrome.</p>
+    </details>
+  </main>
+
+  <dialog id="send-dialog" class="dialog send-dialog">
+    <form method="dialog">
+      <h2 tabindex="-1" autofocus>Send to <span class="recipient"></span></h2>
+      <ol class="send-steps">
+        <li class="step-save">
+          <span class="step-num">1</span>
+          <div>
+            <strong id="send-state">Saving your song…</strong>
+            <span class="file-chip" id="send-filename"></span>
+            <p class="safari-tip muted">If Safari asks “Do you want to allow downloads?”, click <b>Allow</b>.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">2</span>
+          <div>
+            <strong>Click the green “Open upload page” button below.</strong>
+            <p class="muted">A OneDrive page opens in a new tab.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">3</span>
+          <div>
+            <strong>Click “Select files” and choose your song from Downloads.</strong>
+            <p class="muted">It's in the <b>Downloads</b> folder on the left of the window:</p>
+            <div class="finder" aria-hidden="true">
+              <div class="finder-bar"><i></i><i></i><i></i></div>
+              <div class="finder-body">
+                <div class="finder-side">
+                  <span class="finder-h">Favourites</span>
+                  <span>Recents</span><span>Applications</span><span>Desktop</span><span>Documents</span>
+                  <span class="on">⬇ Downloads</span>
+                </div>
+                <div class="finder-files"><span class="finder-file">♪ <span class="finder-name"></span></span></div>
+              </div>
+            </div>
+            <p class="muted">Shortcut: press <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>L</kbd> to jump straight to Downloads.</p>
+          </div>
+        </li>
+        <li>
+          <span class="step-num">4</span>
+          <div>
+            <strong>Type your first and last name, then click “Upload”.</strong>
+            <p class="muted">Wait until OneDrive says it's done. That's it!</p>
+          </div>
+        </li>
+      </ol>
+      <div class="actions">
+        <button class="btn ghost" value="cancel">Close</button>
+        <a id="send-link" class="btn primary big" target="_blank" rel="noopener">Open upload page ↗</a>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="card-template">
+    <article class="card">
+      <header class="card-head">
+        <span class="badge">Checking…</span>
+        <div class="card-title">
+          <h2 class="orig-name"></h2>
+          <p class="meta muted"></p>
+        </div>
+        <button class="icon-btn remove" type="button" aria-label="Remove file" title="Remove">×</button>
+      </header>
+      <div class="progress" hidden><div class="bar"></div></div>
+      <p class="error" hidden></p>
+      <div class="card-body" hidden>
+        <div class="names">
+          <label class="field"><span>Group or performer</span><input class="in-group" type="text" placeholder="e.g. Year 9 Jazz" autocomplete="off"><small class="need" hidden>Type who is performing to this song.</small></label>
+          <label class="field"><span>Song title</span><input class="in-title" type="text" placeholder="e.g. Rise Up" autocomplete="off"><small class="need" hidden>Type the name of the song.</small></label>
+        </div>
+        <p class="out-name">Saves as <code></code></p>
+
+        <div class="wave-wrap">
+          <canvas class="wave" height="120" aria-label="Waveform. Drag the handles to change the start and end."></canvas>
+        </div>
+        <div class="trim-row">
+          <button class="btn small play" type="button">▶ Play</button>
+          <span class="trim-note muted">Silence at the start and end is cut off for you.</span>
+          <button class="btn small ghost adjust" type="button" aria-expanded="false">Adjust start or end</button>
+        </div>
+        <div class="trim-advanced" hidden>
+          <p class="muted">Drag the dark handles on the waveform, or type a time (minutes:seconds). Moving the end adds a fade-out.</p>
+          <div class="trim-row">
+            <button class="btn small ghost play-end" type="button" title="Play the last 10 seconds">Play ending</button>
+            <label class="time">Start <input class="in-start" type="text" inputmode="decimal"></label>
+            <label class="time">End <input class="in-end" type="text" inputmode="decimal"></label>
+            <label class="time">Fade in <input class="in-fadein" type="number" min="0" max="20" step="0.5"> s</label>
+            <label class="time">Fade out <input class="in-fadeout" type="number" min="0" max="30" step="0.5"> s</label>
+            <button class="btn small ghost reset-trim" type="button" title="Put the start and end back where they were detected">Undo my changes</button>
+            <span class="length muted"></span>
+          </div>
+        </div>
+
+        <details class="checks"><summary></summary><ul></ul></details>
+
+        <div class="card-actions">
+          <p class="result muted"></p>
+          <button class="btn download" type="button">Download</button>
+          <button class="btn primary send" type="button" hidden></button>
+        </div>
+      </div>
+    </article>
+  </template>
+
+  <footer class="site-footer">
+    <div class="wrap"><strong>Reel</strong>: named for the Scottish dance, and a reel of tape. For PLC Perth Performing Arts, internal use · loudness measured to ITU-R BS.1770 / EBU R128 · Montserrat font (SIL Open Font License)</div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
