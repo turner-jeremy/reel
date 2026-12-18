@@ -60,6 +60,11 @@ if (CONFIG.uploadUrl) document.body.classList.add('can-send');
 // Without a send option, Download all is the main action in the bottom bar.
 else $('#zip-all').classList.replace('ghost', 'primary');
 $('#send-all').textContent = `Send all to ${CONFIG.recipientName}`;
+if (CONFIG.contactEmail) {
+  $('#ask-link').href = `mailto:${CONFIG.contactEmail}?subject=${encodeURIComponent('Help with a song for Reel')}`;
+} else {
+  $('#ask-link').classList.remove('link');
+}
 
 // ---------- Worker ----------
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
